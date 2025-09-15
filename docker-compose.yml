@@ -6,3 +6,8 @@ services:
 
   service2:
     build: ./service2
+
+  storage:
+    build: ./storage
+    volumes:
+      - ./storage/app/data:/data

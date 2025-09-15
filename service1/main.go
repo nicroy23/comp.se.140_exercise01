@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"net/http"
@@ -37,30 +38,33 @@ func getDiskSpaceInMB() uint64 {
 	return (stat.Bavail * uint64(stat.Bsize)) / 1000000
 }
 
-func getHome(c *gin.Context) {
+func getCurrState() []byte {
 	curr_time := time.Now().UTC().Format(time.RFC3339)
-	c.Data(
-		http.StatusOK,
-		"text/plain; charset=utf-8",
-		fmt.Appendf(
-			nil,
-			"%s: %s hours, free disk in root: %s MBytes",
-			curr_time,
-			fmt.Sprintf("%.2f", uptime().Hours()),
-			fmt.Sprintf("%d", getDiskSpaceInMB()),
-		),
+
+	return fmt.Appendf(
+		nil,
+		"%s: %s hours, free disk in root: %s MBytes",
+		curr_time,
+		fmt.Sprintf("%.2f", uptime().Hours()),
+		fmt.Sprintf("%d", getDiskSpaceInMB()),
 	)
 }
 
-func proxyStatus(c *gin.Context) {
-	target := "http://service2:3000"
+func getHome(c *gin.Context) {
+	c.Data(
+		http.StatusOK,
+		"text/plain; charset=utf-8",
+		getCurrState(),
+	)
+}
 
-	resp, err := http.Get(target)
+func proxyLog(c *gin.Context) {
+	// Proxy to storage service
+	service2Target := "http://storage:3000/log"
+	resp, err := http.Get(service2Target)
 	if err != nil {
 		log.Fatalln(err)
 	}
-
-	//We Read the response body on the line below.
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		log.Fatalln(err)
@@ -69,7 +73,53 @@ func proxyStatus(c *gin.Context) {
 	c.Data(
 		http.StatusOK,
 		"text/plain; charset=utf-8",
-		body,
+		fmt.Appendf(
+			nil,
+			"%s",
+			body,
+		),
+	)
+}
+
+func proxyStatus(c *gin.Context) {
+	stateStr := string(getCurrState())
+
+	// Send to storage service
+	storageTarget := "http://storage:3000/log"
+	jsonStr := fmt.Appendf(
+		nil,
+		`{"log": "%s"}`,
+		stateStr,
+	)
+	_, err := http.Post(
+		storageTarget,
+		"application/json",
+		bytes.NewBuffer(jsonStr),
+	)
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	// Proxy to service2 service
+	service2Target := "http://service2:3000"
+	resp, err := http.Get(service2Target)
+	if err != nil {
+		log.Fatalln(err)
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	c.Data(
+		http.StatusOK,
+		"text/plain; charset=utf-8",
+		fmt.Appendf(
+			nil,
+			"%s\r\n%s",
+			stateStr,
+			body,
+		),
 	)
 }
 
@@ -77,6 +127,7 @@ func main() {
 	router := gin.Default()
 	router.GET("", getHome)
 	router.GET("/status", proxyStatus)
+	router.GET("/log", proxyLog)
 
 	port := os.Getenv("PORT")
 
