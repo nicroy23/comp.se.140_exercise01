@@ -100,8 +100,20 @@ func proxyStatus(c *gin.Context) {
 		log.Fatalln(err)
 	}
 
+	filename := "/data/vstorage/vstorage.txt"
+	f, err := os.OpenFile(filename, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0644)
+	if err != nil {
+		panic(err)
+	}
+
+	defer f.Close()
+
+	if _, err = f.WriteString(stateStr + "\n"); err != nil {
+		panic(err)
+	}
+
 	// Proxy to service2 service
-	service2Target := "http://service2:3000"
+	service2Target := "http://service2:3000/status"
 	resp, err := http.Get(service2Target)
 	if err != nil {
 		log.Fatalln(err)

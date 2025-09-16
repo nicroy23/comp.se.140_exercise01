@@ -3,9 +3,17 @@ services:
     build: ./service1
     ports:
       - 8199:8080
+    volumes:
+      - type: bind
+        source: ./vstorage
+        target: /data/vstorage
 
   service2:
     build: ./service2
+    volumes:
+      - type: bind
+        source: ./vstorage
+        target: /data/vstorage
 
   storage:
     build: ./storage
