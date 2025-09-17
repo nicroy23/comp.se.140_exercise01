@@ -6,14 +6,14 @@ services:
     volumes:
       - type: bind
         source: ./vstorage
-        target: /data/vstorage
+        target: /data/vstorage.txt
 
   service2:
     build: ./service2
     volumes:
       - type: bind
         source: ./vstorage
-        target: /data/vstorage
+        target: /data/vstorage.txt
 
   storage:
     build: ./storage

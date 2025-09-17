@@ -100,7 +100,7 @@ func proxyStatus(c *gin.Context) {
 		log.Fatalln(err)
 	}
 
-	filename := "/data/vstorage/vstorage.txt"
+	filename := "/data/vstorage.txt"
 	f, err := os.OpenFile(filename, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0644)
 	if err != nil {
 		panic(err)
