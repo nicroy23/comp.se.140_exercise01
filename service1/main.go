@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"time"
@@ -35,7 +36,7 @@ func getDiskSpaceInMB() uint64 {
 
 	unix.Statfs(wd, &stat)
 
-	return (stat.Bavail * uint64(stat.Bsize)) / 1000000
+	return (stat.Bavail * uint64(stat.Bsize)) / uint64(math.Pow(1024, 2))
 }
 
 func getCurrState() []byte {
@@ -43,7 +44,7 @@ func getCurrState() []byte {
 
 	return fmt.Appendf(
 		nil,
-		"%s: %s hours, free disk in root: %s MBytes",
+		"%s: uptime %s hours, free disk in root: %s MBytes",
 		curr_time,
 		fmt.Sprintf("%.2f", uptime().Hours()),
 		fmt.Sprintf("%d", getDiskSpaceInMB()),
