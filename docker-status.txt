@@ -1,0 +1,10 @@
+CONTAINER ID   IMAGE           COMMAND                  CREATED          STATUS          PORTS                                         NAMES
+9625783e3811   exo1-service2   "fastapi run app/mai…"   38 seconds ago   Up 38 seconds   3000/tcp                                      exo1-service2-1
+39cb13ba46bb   exo1-service1   "/bin/app"               38 seconds ago   Up 38 seconds   0.0.0.0:8199->8080/tcp, [::]:8199->8080/tcp   exo1-service1-1
+27991a6462d6   exo1-storage    "fastapi run app/mai…"   38 seconds ago   Up 38 seconds   3000/tcp                                      exo1-storage-1
+
+NETWORK ID     NAME           DRIVER    SCOPE
+0e500297092d   bridge         bridge    local
+8a7af0509d9a   exo1_default   bridge    local
+0a1a69ff52ca   host           host      local
+f1550b70c247   none           null      local
